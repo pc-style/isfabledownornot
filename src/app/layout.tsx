@@ -13,11 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Is Fable down or not?",
+  metadataBase: new URL("https://isfabledownornot.vercel.app"),
+  title: "Is Fable already down?",
   description:
-    "Live monitor that pings claude-fable-5 through the Pioneer API every 3 minutes and reports whether Anthropic's Claude Fable 5 is still suspended.",
+    "Live monitor that pings claude-fable-5 through the Pioneer API every 3 minutes and reports whether Anthropic's Claude Fable 5 is already down again.",
   openGraph: {
-    title: "Is Fable down or not?",
+    title: "Is Fable already down?",
+    description:
+      "Pings claude-fable-5 every 3 minutes. One question, one answer.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Is Fable already down?",
     description:
       "Pings claude-fable-5 every 3 minutes. One question, one answer.",
   },

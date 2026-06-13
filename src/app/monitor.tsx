@@ -63,9 +63,9 @@ export default function Monitor() {
 
   const sub =
     verdict === "down"
-      ? "Fable is still down. Pioneer cannot get a completion out of claude-fable-5."
+      ? "Fable is already down. Pioneer cannot get a completion out of claude-fable-5."
       : verdict === "up"
-        ? "Fable is back. claude-fable-5 answered a live request through Pioneer."
+        ? "Not down yet. claude-fable-5 answered a live request through Pioneer."
         : verdict === "unknown"
           ? "Inconclusive. The probe hit an error that does not prove the model is gone."
           : "Sending a low-effort probe to claude-fable-5 via the Pioneer API.";
@@ -104,7 +104,7 @@ export default function Monitor() {
       {/* verdict */}
       <section className="flex flex-1 flex-col justify-center px-4 py-16 md:px-8 lg:pl-[12vw]">
         <p className="rise-in rise-in-1 mb-6 text-sm text-muted">
-          Is Claude Fable 5 still down?
+          Is Claude Fable 5 already down?
         </p>
         <h1
           className={`rise-in rise-in-2 font-sans text-7xl font-bold tracking-tighter md:text-9xl lg:text-[11rem] leading-none ${color}`}
