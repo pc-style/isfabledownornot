@@ -3,14 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CheckResult } from "./api/check/route";
 
-const POLL_MS = 3 * 60 * 1000;
-
-function fmtClock(ms: number) {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
+const CHECKS_DISABLED_AT = Date.parse("2026-06-13T11:51:16+02:00");
 
 function fmtTime(ts: number) {
   return new Date(ts).toLocaleTimeString([], {
@@ -23,7 +16,6 @@ function fmtTime(ts: number) {
 export default function Monitor() {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const poll = useCallback(async () => {
@@ -33,20 +25,15 @@ export default function Monitor() {
       const data: CheckResult = await res.json();
       setResult(data);
       setError(null);
-      const wait = Math.max(5_000, data.nextCheckAt - Date.now() + 2_000);
-      timer.current = setTimeout(poll, Math.min(wait, POLL_MS));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-      timer.current = setTimeout(poll, 30_000);
     }
   }, []);
 
   useEffect(() => {
     poll();
-    const tick = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       if (timer.current) clearTimeout(timer.current);
-      clearInterval(tick);
     };
   }, [poll]);
 
@@ -97,7 +84,7 @@ export default function Monitor() {
           <span
             className={`h-2 w-2 rounded-full ${dotColor} ${verdict !== "checking" ? "pulse-glow" : ""}`}
           />
-          probe via Pioneer / claude-fable-5 / effort: low
+          checks paused / claude-fable-5 / last HTTP 404
         </span>
       </header>
 
@@ -117,6 +104,9 @@ export default function Monitor() {
         <p className="rise-in rise-in-3 mt-8 max-w-[52ch] text-base leading-relaxed text-muted">
           {sub}
         </p>
+        <p className="mt-4 max-w-[52ch] text-sm text-muted">
+          Automated checks paused {fmtTime(CHECKS_DISABLED_AT)}.
+        </p>
         {error && (
           <p className="mt-4 max-w-[52ch] text-sm text-down">
             Monitor itself is unhappy: {error}. Retrying shortly.
@@ -129,9 +119,7 @@ export default function Monitor() {
         <div className="grid grid-cols-2 md:grid-cols-4">
           <Cell
             label="next probe in"
-            value={
-              result ? fmtClock(result.nextCheckAt - now) : "--:--"
-            }
+            value="paused"
           />
           <Cell
             label="last checked"
@@ -204,7 +192,7 @@ export default function Monitor() {
 
       <footer className="flex h-14 items-center justify-between border-t border-hairline px-4 text-xs text-muted md:px-8">
         <span>not affiliated with Anthropic or Pioneer</span>
-        <span>checks every 03:00</span>
+        <span>checks paused</span>
       </footer>
     </main>
   );
